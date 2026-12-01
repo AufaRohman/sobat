@@ -7,6 +7,14 @@
 
 **Why it matters:** obat kedaluwarsa yang terselip di gudang adalah kerugian biaya sekaligus risiko keselamatan pasien. SOBAT memastikan obat dengan tanggal kedaluwarsa terdekat selalu keluar lebih dulu, dan setiap pengecualian harus disetujui serta tercatat.
 
+## Screenshots
+
+| Login | Dashboard: stock and expiry monitoring (FEFO) |
+|---|---|
+| ![Login](docs/screenshots/01-login.jpg) | ![Dashboard](docs/screenshots/02-dashboard.jpg) |
+| **Stock card: every movement per batch and rack** | **Audit trail: append-only, cannot be edited or deleted** |
+| ![Kartu stok](docs/screenshots/03-kartu-stok.jpg) | ![Audit trail](docs/screenshots/04-audit-trail.jpg) |
+
 ## Ringkasan (ID)
 
 Aplikasi web pengelolaan obat rumah sakit dengan prinsip **FEFO/FIFO**, verifikasi **barcode**, dan **data governance**.
