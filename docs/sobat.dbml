@@ -1,0 +1,187 @@
+// ERD SOBAT (revisi 19 Nov 2026, keputusan K1–K8 di docs/RENCANA.md).
+// Salin seluruh isi file ini ke https://dbdiagram.io/d untuk melihat diagramnya.
+// Kolom created_at/updated_at tidak ditampilkan agar diagram ringkas.
+
+Project SOBAT {
+  database_type: 'MySQL'
+  Note: 'Sistem Informasi Obat dan Farmasi Terintegrasi - Kelompok 3 C'
+}
+
+// ===== MASTER =====
+Table obat {
+  id_obat bigint [pk, increment]
+  kode_barcode varchar(50) [unique, note: 'GTIN']
+  kode_simrs varchar(50) [unique]
+  nama_obat varchar(150)
+  bentuk_sediaan varchar(50)
+  golongan varchar(50)
+  kondisi_simpan varchar(50)
+  is_lasa boolean
+  is_fornas boolean
+  stok_minimum int [note: 'K4']
+}
+
+Table supplier {
+  id_supplier bigint [pk, increment]
+  nama_supplier varchar(150)
+}
+
+Table penjamin {
+  id_penjamin bigint [pk, increment]
+  nama_penjamin varchar(50) [unique, note: 'Umum, BPJS']
+}
+
+Table harga_obat {
+  id_harga bigint [pk, increment]
+  id_obat bigint [ref: > obat.id_obat]
+  id_penjamin bigint [ref: > penjamin.id_penjamin]
+  harga_jual decimal(12,2)
+  berlaku_mulai date
+  indexes { (id_obat, id_penjamin, berlaku_mulai) [unique] }
+}
+
+Table gudang {
+  id_gudang bigint [pk, increment]
+  nama_gudang varchar(100) [unique]
+  jenis varchar(30) [note: 'utama | depo']
+}
+
+Table lokasi_rak {
+  id_lokasi bigint [pk, increment]
+  id_gudang bigint [ref: > gudang.id_gudang]
+  kode_rak varchar(30)
+  kode_slot varchar(10) [note: 'K4']
+  kode_barcode_rak varchar(50) [unique]
+  kondisi_simpan varchar(50)
+  indexes { (id_gudang, kode_rak, kode_slot) [unique] }
+}
+
+// ===== STOK =====
+Table batch {
+  id_batch bigint [pk, increment]
+  id_obat bigint [ref: > obat.id_obat]
+  id_penerimaan bigint [ref: > penerimaan.id_penerimaan]
+  no_batch varchar(50)
+  tgl_kedaluwarsa date
+  tgl_masuk datetime
+  harga_beli decimal(12,2)
+  status varchar(20) [note: 'aktif | karantina | dimusnahkan']
+  indexes { (id_obat, no_batch) [unique] }
+}
+
+Table stok_lokasi {
+  id_stok bigint [pk, increment]
+  id_batch bigint [ref: > batch.id_batch]
+  id_lokasi bigint [ref: > lokasi_rak.id_lokasi]
+  jumlah int [note: 'unsigned, tidak boleh negatif']
+  indexes { (id_batch, id_lokasi) [unique] }
+}
+
+Table kartu_stok {
+  id_kartu bigint [pk, increment]
+  id_batch bigint [ref: > batch.id_batch]
+  id_lokasi bigint [ref: > lokasi_rak.id_lokasi]
+  jenis_transaksi varchar(30)
+  jumlah int
+  saldo_akhir int
+  id_pengguna bigint [ref: > pengguna.id_pengguna, note: 'K5']
+  keterangan varchar(150)
+  waktu datetime [note: 'created_at']
+}
+
+// ===== TRANSAKSI =====
+Table penerimaan {
+  id_penerimaan bigint [pk, increment]
+  id_supplier bigint [ref: > supplier.id_supplier]
+  id_pengguna bigint [ref: > pengguna.id_pengguna, note: 'K5']
+  no_faktur varchar(50)
+  tgl_terima date
+}
+
+Table permintaan {
+  id_permintaan bigint [pk, increment]
+  sumber varchar(20) [note: 'depo | simrs']
+  no_rm varchar(30)
+  id_penjamin bigint [ref: > penjamin.id_penjamin]
+  id_gudang bigint [ref: > gudang.id_gudang]
+  status varchar(20) [note: 'menunggu | diproses | selesai']
+}
+
+Table detail_permintaan {
+  id_detail bigint [pk, increment]
+  id_permintaan bigint [ref: > permintaan.id_permintaan]
+  id_obat bigint [ref: > obat.id_obat]
+  jumlah_diminta int
+}
+
+Table pengambilan {
+  id_pengambilan bigint [pk, increment]
+  id_detail bigint [ref: > detail_permintaan.id_detail]
+  id_batch bigint [ref: > batch.id_batch]
+  jumlah int
+  harga_satuan decimal(12,2)
+  hasil_scan varchar(20) [note: 'acc | override']
+  id_penyetuju bigint [ref: > pengguna.id_pengguna, null, note: 'K1']
+  alasan_override varchar(255) [note: 'K1']
+}
+
+Table mutasi {
+  id_mutasi bigint [pk, increment]
+  gudang_asal bigint [ref: > gudang.id_gudang]
+  gudang_tujuan bigint [ref: > gudang.id_gudang]
+  status varchar(20)
+  id_pengaju bigint [ref: > pengguna.id_pengguna, note: 'K5']
+  id_penyetuju bigint [ref: > pengguna.id_pengguna]
+  id_pengirim bigint [ref: > pengguna.id_pengguna]
+  id_penerima bigint [ref: > pengguna.id_pengguna]
+  tgl_disetujui datetime
+  tgl_dikirim datetime
+  tgl_diterima datetime
+}
+
+Table detail_mutasi {
+  id_detail_mutasi bigint [pk, increment]
+  id_mutasi bigint [ref: > mutasi.id_mutasi]
+  id_batch bigint [ref: > batch.id_batch]
+  jumlah_dikirim int
+  jumlah_diterima int
+}
+
+// ===== GOVERNANCE =====
+Table peran {
+  id_peran bigint [pk, increment]
+  nama_peran varchar(50) [unique]
+}
+
+Table pengguna {
+  id_pengguna bigint [pk, increment]
+  id_peran bigint [ref: > peran.id_peran]
+  id_gudang bigint [ref: > gudang.id_gudang, null]
+  username varchar(50) [unique]
+  nama_lengkap varchar(100) [note: 'K8']
+  password_hash varchar(255)
+  is_aktif boolean [note: 'K8']
+}
+
+Table audit_log {
+  id_log bigint [pk, increment]
+  id_pengguna bigint [ref: > pengguna.id_pengguna]
+  waktu datetime
+  aksi varchar(50)
+  tabel varchar(50)
+  data_lama json
+  data_baru json
+  ip_address varchar(45)
+  Note: 'append-only'
+}
+
+Table log_integrasi {
+  id_log_integrasi bigint [pk, increment]
+  waktu datetime
+  arah varchar(20) [note: 'masuk | keluar']
+  payload json
+  status varchar(20) [note: 'berhasil | gagal']
+  pesan_error varchar(255)
+  id_permintaan bigint [ref: > permintaan.id_permintaan, null]
+  Note: 'K6'
+}

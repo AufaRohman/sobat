@@ -1,0 +1,70 @@
+@import 'tailwindcss';
+
+/* Font di-bundle (bukan Google Fonts) supaya tetap jalan di jaringan RS tanpa internet. */
+@import '@fontsource/fira-sans/400.css';
+@import '@fontsource/fira-sans/500.css';
+@import '@fontsource/fira-sans/600.css';
+@import '@fontsource/fira-sans/700.css';
+@import '@fontsource/fira-code/400.css';
+@import '@fontsource/fira-code/600.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/* Design system SOBAT: lihat design-system/sobat/MASTER.md */
+@theme {
+    --font-sans: 'Fira Sans', ui-sans-serif, system-ui, sans-serif, 'Segoe UI Emoji';
+    --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Bayangan lembut ala shadcn: tipis, berlapis, tidak menghitam. */
+    --shadow-kartu: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.06);
+    --shadow-angkat: 0 4px 12px -2px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.06);
+    --shadow-tombol: 0 1px 2px 0 rgb(15 23 42 / 0.12), inset 0 1px 0 0 rgb(255 255 255 / 0.12);
+}
+
+/* Pola titik halus untuk panel merek. Pakai di LAPISAN TERPISAH (div absolut) di atas gradien,
+   karena utilitas ini menimpa background-image elemen yang sama. */
+@utility pola-titik {
+    background-image: radial-gradient(rgb(255 255 255 / 0.14) 1px, transparent 1px);
+    background-size: 18px 18px;
+}
+/* Pola garis tipis untuk latar halaman. */
+@utility pola-grid {
+    background-image:
+        linear-gradient(to right, rgb(15 23 42 / 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgb(15 23 42 / 0.035) 1px, transparent 1px);
+    background-size: 32px 32px;
+}
+
+@layer base {
+    /* Tailwind 4 tidak lagi memberi kursor tangan pada tombol. */
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    select,
+    label[for],
+    summary {
+        cursor: pointer;
+    }
+
+    /* Fokus keyboard selalu terlihat (WCAG 2.4.7). */
+    a:focus-visible,
+    button:focus-visible,
+    summary:focus-visible,
+    [tabindex]:focus-visible {
+        outline: 2px solid var(--color-teal-700);
+        outline-offset: 2px;
+        border-radius: 0.375rem;
+    }
+
+    /* Hormati pengaturan "kurangi gerakan" di sistem operasi. */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}

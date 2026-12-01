@@ -1,0 +1,19 @@
+# Opsional: MySQL 8 lewat Docker kalau tidak memakai Laragon/XAMPP/Herd.
+# Jalankan:  docker compose up -d
+# Lalu di .env: DB_HOST=127.0.0.1, DB_PORT=3306, DB_DATABASE=sobat, DB_USERNAME=sobat, DB_PASSWORD=sobat
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: sobat
+      MYSQL_USER: sobat
+      MYSQL_PASSWORD: sobat
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+volumes:
+  mysql-data:
