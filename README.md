@@ -3,7 +3,7 @@
 > **EN:** A web app for hospital pharmacy inventory that enforces **FEFO/FIFO** (First Expired, First Out) dispensing, **GS1 barcode** verification, role-based access, and an append-only audit trail, so expired medicines are not wasted and every stock movement is traceable. Built with Laravel 13, MySQL 8, Tailwind CSS 4. 103 automated tests.
 >
 > Course project (Data Management), Medical Technology, ITS, 2026. Team of 4 (Group 3C).
-> **My role:** _[isi: bagian yang kamu kerjakan, mis. FEFO Engine, ERD, dashboard]_
+> **My role:** Team lead (Group 3C). Coordinated the team and contributed across the whole stack: database design, Laravel backend (FEFO engine, GS1 barcode verification, audit trail, tests), and the Tailwind UI.
 
 **Why it matters:** obat kedaluwarsa yang terselip di gudang adalah kerugian biaya sekaligus risiko keselamatan pasien. SOBAT memastikan obat dengan tanggal kedaluwarsa terdekat selalu keluar lebih dulu, dan setiap pengecualian harus disetujui serta tercatat.
 
